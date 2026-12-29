@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsProvider extends ChangeNotifier {
+  /// رنگ‌های پیشنهادی پوسته. عضو اول همان سبز پیش‌فرض است؛
+  /// بقیه فقط رنگ تأکیدی (primary) را عوض می‌کنند.
   static const List<Color> palette = [
-    Color(0xFF2B2B2B),
+    Color(0xFF3FA375),
     Color(0xFF7C2D12),
     Color(0xFF1E3A8A),
     Color(0xFF14532D),
@@ -96,9 +98,13 @@ class SettingsProvider extends ChangeNotifier {
     await prefs.setInt(_kThemeMode, mode.index);
   }
 
+  /// نسبت پیشرفت مطالعه را ذخیره می‌کند. notifyListeners لازم است تا
+  /// نوار پیشرفت در صفحهٔ خانه بعد از برگشت از خواننده تازه شود.
   Future<void> saveProgress(String storyId, double ratio) async {
-    _progress[storyId] = ratio;
+    final value = ratio.clamp(0.0, 1.0);
+    _progress[storyId] = value;
+    notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble('$_kProgressPrefix$storyId', ratio);
+    await prefs.setDouble('$_kProgressPrefix$storyId', value);
   }
 }
